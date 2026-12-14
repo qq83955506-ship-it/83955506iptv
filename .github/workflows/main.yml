@@ -124,12 +124,27 @@ jobs:
         with:
           path: pages-site
 
+      - name: Verify Cloudflare Pages files
+        run: |
+          echo "Workspace: $GITHUB_WORKSPACE"
+          if [[ ! -s pages-site/index.html ]]; then
+            echo "::error::pages-site/index.html was not generated."
+            echo "Contents of workspace:"
+            ls -la
+            echo "Contents of pages-site, if present:"
+            ls -la pages-site || true
+            exit 1
+          fi
+          echo "Cloudflare Pages files are ready:"
+          find pages-site -maxdepth 2 -type f -printf '%p (%s bytes)\\n'
+
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy pages-site --project-name=83955506iptv
+          workingDirectory: .
+          command: pages deploy ./pages-site --project-name=83955506iptv
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
