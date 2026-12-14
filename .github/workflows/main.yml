@@ -124,6 +124,13 @@ jobs:
         with:
           path: pages-site
 
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy pages-site --project-name=83955506iptv
+
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
         with:
@@ -201,6 +208,11 @@ jobs:
               echo "- Release unmatched channels: $RELEASE_BASE/unmatch.log"
             fi
             echo
+            echo "Cloudflare Pages: https://83955506iptv.pages.dev"
+            echo "Cloudflare TXT: https://83955506iptv.pages.dev/result.txt"
+            if [[ -f release-assets/result.m3u ]]; then
+              echo "Cloudflare M3U: https://83955506iptv.pages.dev/result.m3u"
+            fi
             echo "Generated from \`${{ steps.assets.outputs.final_file }}\` without creating a Git commit."
           } >> "$GITHUB_STEP_SUMMARY"
 
